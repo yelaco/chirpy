@@ -1,0 +1,39 @@
+-- name: CreateChirp :one
+INSERT INTO chirps (
+    id,
+    created_at,
+    updated_at,
+    body,
+    user_id
+)
+VALUES (
+    gen_random_uuid(),
+    NOW(),
+    NOW(),
+    $1,
+    $2
+)
+RETURNING *;
+
+-- name: GetAllChirps :many
+SELECT * FROM chirps
+ORDER BY created_at ASC;
+
+-- name: GetChirpsByUserID :many
+SELECT * FROM chirps
+WHERE user_id = $1
+ORDER BY created_at ASC;
+
+-- name: GetChirpByID :one
+SELECT * FROM chirps
+WHERE id = $1
+LIMIT 1;
+
+-- name: IsChirpAuthor :one
+SELECT user_id = $1 AS is_author
+FROM chirps
+WHERE id = $2;
+
+-- name: DeleteChirpByID :exec
+DELETE FROM chirps
+WHERE id = $1;
